@@ -1,4 +1,4 @@
-import { computed, Lambda, observable, observe } from 'mobx';
+import { makeAutoObservable, observe } from 'mobx';
 import { AudioBackend } from './audio-backend';
 import { InstrumentPlayer } from './instrument-player';
 import { createMachine } from './machine';
@@ -13,20 +13,24 @@ export class BeatEngine {
   private nextSampleIndex = 0;
   private animationFrameRequest: number | null = null;
   private audioTimeDelta = 0;
-  private machineDisposers: Lambda[] = [];
+  private machineDisposers: (() => void)[] = [];
   private readonly instrumentPlayers = new Map<IInstrument, InstrumentPlayer>();
+  private mixerNotReadyLogged = false;
 
-  @observable
-  private interval: number | null = null;
-
-  @observable
-  private _machine: IMachine = createMachine();
-
-  @observable
+  interval: number | null = null;
+  _machine: IMachine = createMachine();
   beat = 0;
 
   constructor(private mixer: AudioBackend) {
-    this.mixer.init();
+    makeAutoObservable(this);
+  }
+
+  async init() {
+    await this.mixer.init();
+    console.log('BeatEngine initialized - AudioBackend state:', {
+      ready: this.mixer.ready,
+      hasContext: !!this.mixer.context,
+    });
   }
 
   get machine() {
@@ -38,14 +42,10 @@ export class BeatEngine {
       this._machine = value;
       this.machineDisposers.forEach((disposer) => disposer());
       this.machineDisposers = [];
-      for (const player of Array.from(this.instrumentPlayers.values())) {
-        player.dispose();
-      }
+      this.instrumentPlayers.forEach((player) => player.dispose());
       this.instrumentPlayers.clear();
 
-      if (!this.machine) {
-        return;
-      }
+      if (!this.machine) return;
       if (this.playing) {
         this.stop();
         this.play();
@@ -54,13 +54,26 @@ export class BeatEngine {
       this.machineDisposers.push(
         observe(this.machine, 'bpm', ({ oldValue, newValue }) => {
           if (this.playing) {
-            if (this.interval) {
-              clearTimeout(this.interval);
-            }
+            if (this.interval) clearTimeout(this.interval);
+
             const currentAudioTime = this.mixer.getCurrentTime();
-            if (oldValue != null) {
-              this.audioTimeDelta = (currentAudioTime + this.audioTimeDelta) * (oldValue / newValue) - currentAudioTime;
+
+            // 🚨 Sjekk for ugyldige verdier:
+            if (oldValue == null || newValue == null || oldValue === 0 || newValue === 0) {
+              console.warn('⚠️ Ugyldige verdier for BPM endring: oldValue =', oldValue, ', newValue =', newValue);
+              return;
             }
+
+            // 🚀 Ny kalkulering med sikker fallback:
+            this.audioTimeDelta =
+              (currentAudioTime + (this.audioTimeDelta || 0)) * (oldValue / newValue) - currentAudioTime;
+
+            // Hvis audioTimeDelta fortsatt er NaN, setter vi den til 0
+            if (isNaN(this.audioTimeDelta)) {
+              console.warn('⚠️ audioTimeDelta ble NaN — setter den til 0.');
+              this.audioTimeDelta = 0;
+            }
+
             this.nextSampleIndex = Math.ceil(this.getBeatIndex() * 2);
             this.stopAllInstruments();
             this.scheduleBuffers();
@@ -84,10 +97,44 @@ export class BeatEngine {
     }
   }
 
-  public play() {
+  play() {
     this.mixer.context?.resume();
     this.scheduleBuffers();
     this.beatTick();
+  }
+
+  stopAllInstruments = (hard = false) => {
+    for (const instrument of Array.from(this.instrumentPlayers.values())) {
+      instrument.reset(hard);
+    }
+  };
+
+  stop() {
+    if (this.interval) {
+      clearTimeout(this.interval);
+      this.interval = null;
+    }
+    if (this.animationFrameRequest) {
+      cancelAnimationFrame(this.animationFrameRequest);
+      this.animationFrameRequest = null;
+    }
+    this.stopAllInstruments(true);
+    this.mixer.reset();
+    this.audioTimeDelta = 0;
+    this.nextSampleIndex = 0;
+  }
+
+  get playing() {
+    return this.interval != null;
+  }
+
+  get beatTime() {
+    const result = 60 / this.machine.bpm;
+    return this.machine.flavor === 'Merengue' ? result / 2 : result;
+  }
+
+  getBeatIndex() {
+    return (this.mixer.getCurrentTime() + this.audioTimeDelta) / this.beatTime;
   }
 
   private getInstrumentPlayer(context: AudioContext, instrument: IInstrument) {
@@ -102,32 +149,6 @@ export class BeatEngine {
       this.instrumentPlayers.set(instrument, newPlayer);
       return newPlayer;
     }
-  }
-
-  private scheduleBuffers() {
-    const context = this.mixer.context;
-    if (context && this.mixer.ready) {
-      const sampleTime = this.beatTime / 2;
-      const currentBeat = this.getBeatIndex();
-      while (this.nextSampleIndex - currentBeat * 2 < 64) {
-        const sampleIndex = this.nextSampleIndex;
-        this.machine.instruments.forEach((instrument) => {
-          const instrumentPlayer = this.getInstrumentPlayer(context, instrument);
-          this.instrumentNotes(instrument, sampleIndex).forEach((note) => {
-            this.mixer.play(
-              note.sampleName,
-              instrumentPlayer,
-              sampleIndex * sampleTime - this.audioTimeDelta,
-              note.velocity,
-            );
-          });
-        });
-        this.nextSampleIndex++;
-      }
-    } else {
-      console.log('Mixer not ready yet');
-    }
-    this.interval = window.setTimeout(() => this.scheduleBuffers(), 1000);
   }
 
   rescheduleInstrument(instrument: IInstrument, player: InstrumentPlayer) {
@@ -175,42 +196,37 @@ export class BeatEngine {
     return result;
   }
 
-  private stopAllInstruments(hard = false) {
-    for (const instrument of Array.from(this.instrumentPlayers.values())) {
-      instrument.reset(hard);
+  scheduleBuffers = () => {
+    const context = this.mixer.context;
+    if (context && this.mixer.ready) {
+      this.mixerNotReadyLogged = false; // Reset the flag when mixer is ready
+      const sampleTime = this.beatTime / 2;
+      const currentBeat = this.getBeatIndex();
+      while (this.nextSampleIndex - currentBeat * 2 < 64) {
+        const sampleIndex = this.nextSampleIndex;
+        this.machine.instruments.forEach((instrument) => {
+          const instrumentPlayer = this.getInstrumentPlayer(context, instrument);
+          this.instrumentNotes(instrument, sampleIndex).forEach((note) => {
+            this.mixer.play(
+              note.sampleName,
+              instrumentPlayer,
+              sampleIndex * sampleTime - this.audioTimeDelta,
+              note.velocity,
+            );
+          });
+        });
+        this.nextSampleIndex++;
+      }
+    } else {
+      if (!this.mixerNotReadyLogged) {
+        console.log('Mixer not ready yet - context:', !!context, 'ready:', this.mixer.ready);
+        this.mixerNotReadyLogged = true;
+      }
     }
-  }
+    this.interval = window.setTimeout(() => this.scheduleBuffers(), 1000);
+  };
 
-  public stop() {
-    if (this.interval) {
-      clearTimeout(this.interval);
-      this.interval = null;
-    }
-    if (this.animationFrameRequest) {
-      cancelAnimationFrame(this.animationFrameRequest);
-      this.animationFrameRequest = null;
-    }
-    this.stopAllInstruments(true);
-    this.mixer.reset();
-    this.audioTimeDelta = 0;
-    this.nextSampleIndex = 0;
-  }
-
-  @computed
-  get playing() {
-    return this.interval != null;
-  }
-
-  get beatTime() {
-    const result = 60 / this.machine.bpm;
-    return this.machine.flavor === 'Merengue' ? result / 2 : result;
-  }
-
-  public getBeatIndex() {
-    return (this.mixer.getCurrentTime() + this.audioTimeDelta) / this.beatTime;
-  }
-
-  private beatTick() {
+  beatTick() {
     this.beat = this.getBeatIndex();
     this.animationFrameRequest = requestAnimationFrame(() => this.beatTick());
   }

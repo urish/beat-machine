@@ -1,0 +1,185 @@
+// ============================================
+// Color Design Tokens
+// SalsaNor Beat Machine - SalsaNor Brand Colors
+// Based on SalsaNor logo gradient palette
+// ============================================
+
+// ====== Background Gradients ======
+
+// Dark base with subtle warmth to complement orange accents
+$bg-gradient-cosmic: linear-gradient(135deg, #1a1410 0%, #2d1f1a 50%, #221814 100%);
+$bg-color-dark: #1a1410;
+$bg-color-mid: #2d1f1a;
+$bg-color-light: #221814;
+
+// ====== Glass Material Colors ======
+
+// Opacity values for glass surfaces
+$glass-opacity-light: 0.1;
+$glass-opacity-medium: 0.15;
+$glass-opacity-dark: 0.2;
+
+// Backdrop blur levels
+$glass-blur-sm: 10px;
+$glass-blur-md: 20px;
+$glass-blur-lg: 30px;
+
+// Border opacity for glass edges
+$glass-border-opacity-light: 0.15;
+$glass-border-opacity-medium: 0.2;
+$glass-border-opacity-dark: 0.25;
+
+// ====== Primary Brand Colors (from SalsaNor Logo) ======
+
+// Primary Orange - main brand color
+$color-primary: #FF9933;
+$color-primary-light: #FFB347;
+$color-primary-dark: #E17856;
+
+// Golden Yellow - bright accent from logo
+$color-golden: #FFC947;
+$color-golden-light: #FFD966;
+$color-golden-dark: #E6A500;
+
+// Coral/Peach - warm secondary from logo
+$color-coral: #FF8C69;
+$color-coral-light: #FFA885;
+$color-coral-dark: #E07856;
+
+// Complementary accent (cool contrast to warm palette)
+$color-accent-cool: #4A90E2;
+
+// Gradient accents based on logo
+$gradient-primary: linear-gradient(135deg, $color-golden 0%, $color-primary 50%, $color-coral 100%);
+$gradient-warm: linear-gradient(135deg, $color-primary 0%, $color-coral 100%);
+$gradient-bright: linear-gradient(135deg, $color-golden 0%, $color-primary 100%);
+
+// ====== Semantic Colors ======
+
+// Success - keeping green as it's universal
+$color-success: #10b981;
+$color-success-light: #34d399;
+$color-success-dark: #059669;
+
+// Warning - using golden yellow from brand
+$color-warning: $color-golden;
+$color-warning-light: $color-golden-light;
+$color-warning-dark: $color-golden-dark;
+
+// Error - warm red that complements orange palette
+$color-error: #E74C3C;
+$color-error-light: #EC7063;
+$color-error-dark: #C0392B;
+
+// Info - using cool accent for contrast
+$color-info: $color-accent-cool;
+$color-info-light: #73B3F5;
+$color-info-dark: #2471C9;
+
+// ====== Interactive State Colors ======
+
+// Hover states
+$hover-bg-opacity: 0.25;
+$hover-border-opacity: 0.3;
+$hover-lift: -2px;
+
+// Active states
+$active-bg-opacity: 0.3;
+$active-scale: 0.98;
+
+// Focus states - using golden yellow for visibility
+$focus-color: $color-golden;
+$focus-ring-opacity: 0.3;
+$focus-ring-width: 2px;
+$focus-ring-offset: 2px;
+
+// Disabled states
+$disabled-opacity: 0.5;
+
+// ====== Text Colors ======
+
+$text-primary: rgba(255, 255, 255, 0.95);
+$text-secondary: rgba(255, 255, 255, 0.75);
+$text-muted: rgba(255, 255, 255, 0.5);
+$text-disabled: rgba(255, 255, 255, 0.3);
+
+// ====== Border Colors ======
+
+$border-default: rgba(255, 153, 51, 0.15); // Subtle orange tint
+$border-hover: rgba(255, 201, 71, 0.3);    // Golden on hover
+$border-focus: $color-golden;
+$border-accent: rgba(255, 153, 51, 0.5);   // Primary orange
+
+// ====== Export as CSS Custom Properties ======
+
+:root {
+  // Background
+  --bg-gradient-cosmic: #{$bg-gradient-cosmic};
+  --bg-color-dark: #{$bg-color-dark};
+  --bg-color-mid: #{$bg-color-mid};
+  --bg-color-light: #{$bg-color-light};
+
+  // Glass material
+  --glass-opacity-light: #{$glass-opacity-light};
+  --glass-opacity-medium: #{$glass-opacity-medium};
+  --glass-opacity-dark: #{$glass-opacity-dark};
+  --glass-blur-sm: #{$glass-blur-sm};
+  --glass-blur-md: #{$glass-blur-md};
+  --glass-blur-lg: #{$glass-blur-lg};
+  --glass-border-opacity-light: #{$glass-border-opacity-light};
+  --glass-border-opacity-medium: #{$glass-border-opacity-medium};
+  --glass-border-opacity-dark: #{$glass-border-opacity-dark};
+
+  // Primary brand colors
+  --color-primary: #{$color-primary};
+  --color-primary-light: #{$color-primary-light};
+  --color-primary-dark: #{$color-primary-dark};
+  --color-golden: #{$color-golden};
+  --color-golden-light: #{$color-golden-light};
+  --color-golden-dark: #{$color-golden-dark};
+  --color-coral: #{$color-coral};
+  --color-coral-light: #{$color-coral-light};
+  --color-coral-dark: #{$color-coral-dark};
+  --color-accent-cool: #{$color-accent-cool};
+
+  // Gradients
+  --gradient-primary: #{$gradient-primary};
+  --gradient-warm: #{$gradient-warm};
+  --gradient-bright: #{$gradient-bright};
+
+  // Semantic colors
+  --color-success: #{$color-success};
+  --color-success-light: #{$color-success-light};
+  --color-success-dark: #{$color-success-dark};
+  --color-warning: #{$color-warning};
+  --color-warning-light: #{$color-warning-light};
+  --color-warning-dark: #{$color-warning-dark};
+  --color-error: #{$color-error};
+  --color-error-light: #{$color-error-light};
+  --color-error-dark: #{$color-error-dark};
+  --color-info: #{$color-info};
+  --color-info-light: #{$color-info-light};
+  --color-info-dark: #{$color-info-dark};
+
+  // Interactive states
+  --hover-bg-opacity: #{$hover-bg-opacity};
+  --hover-border-opacity: #{$hover-border-opacity};
+  --active-bg-opacity: #{$active-bg-opacity};
+  --focus-color: #{$focus-color};
+  --focus-ring-opacity: #{$focus-ring-opacity};
+  --focus-ring-width: #{$focus-ring-width};
+  --focus-ring-offset: #{$focus-ring-offset};
+  --disabled-opacity: #{$disabled-opacity};
+
+  // Text colors
+  --text-primary: #{$text-primary};
+  --text-secondary: #{$text-secondary};
+  --text-muted: #{$text-muted};
+  --text-disabled: #{$text-disabled};
+
+  // Border colors
+  --border-default: #{$border-default};
+  --border-hover: #{$border-hover};
+  --border-focus: #{$border-focus};
+  --border-accent: #{$border-accent};
+}

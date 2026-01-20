@@ -1,31 +1,74 @@
 {
   "name": "beat-machine",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev -p 3009",
-    "build": "next build",
+    "build": "npm run build:widget && next build && npm run postbuild",
+    "build:widget": "vite build",
+    "postbuild": "cp -r public/assets out/ 2>/dev/null || true",
     "start": "next start",
-    "export": "next export"
+    "deploy": "npm run build",
+    "deploy:preview": "npm run deploy && npx serve out",
+    "lint": "next lint"
   },
   "dependencies": {
-    "@material-ui/core": "^4.11.0",
-    "@material-ui/icons": "^4.9.1",
-    "classnames": "^2.2.6",
-    "mobx": "^5.15.7",
-    "mobx-react-lite": "^2.2.2",
-    "next": "^13.5.5",
-    "react": "16.13.1",
-    "react-dom": "16.13.1",
-    "xmldom": "^0.5.0"
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.1.0",
+    "@mui/material": "^7.1.0",
+    "@mui/styles": "^6.4.11",
+    "@xmldom/xmldom": "^0.9.8",
+    "axios": "^1.9.0",
+    "classnames": "^2.5.1",
+    "minimatch": "^10.0.1",
+    "mobx": "^6.13.7",
+    "mobx-react-lite": "^4.1.0",
+    "next": "^15.3.2",
+    "node": "^20.19.2",
+    "qs": "^6.14.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sshpk": "^1.18.0"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-class-properties": "^7.10.4",
-    "@babel/plugin-proposal-decorators": "^7.10.5",
-    "@types/classnames": "^2.2.10",
-    "@types/node": "^14.6.2",
-    "@types/react": "^16.9.48",
-    "@types/xmldom": "^0.1.30",
-    "typescript": "^4.0.2"
-  }
+    "@babel/plugin-proposal-class-properties": "^7.18.6",
+    "@babel/plugin-proposal-decorators": "^7.27.1",
+    "@babel/plugin-transform-class-properties": "^7.27.1",
+    "@eslint/config-array": "^0.20.0",
+    "@eslint/object-schema": "^2.1.6",
+    "@types/node": "^22.15.18",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "@types/xmldom": "^0.1.34",
+    "@typescript-eslint/eslint-plugin": "^8.32.1",
+    "@typescript-eslint/parser": "^8.32.1",
+    "@vitejs/plugin-react": "^5.1.2",
+    "eslint": "^9.27.0",
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "sass": "^1.69.5",
+    "typescript": "^5.8.3",
+    "vite": "^7.3.1"
+  },
+  "overrides": {
+    "@rushstack/eslint-patch": "1.10.0"
+  },
+  "description": "Combine and arrange musical instruments to create different Salsa tunes. Great for musicians and dancers who want to practive their Salsa timing and trains their ears.",
+  "main": "prettier.config.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/limekex/The-SalsaNor-beat-machine.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/limekex/The-SalsaNor-beat-machine/issues"
+  },
+  "homepage": "https://github.com/limekex/The-SalsaNor-beat-machine#readme"
 }
